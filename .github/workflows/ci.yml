@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Run unit test suite
+        run: python -m unittest discover -s tests -v
+      - name: Run adversarial regression benchmark
+        run: python -m cguard bench
+      - name: Run CLI demo
+        run: python -m cguard demo
+      - name: Run examples
+        run: |
+          for f in examples/*.py; do
+            PYTHONPATH=. python "$f"
+          done
+      - name: Validate example policies
+        run: |
+          python -m cguard policy validate examples/policies/finance_ops.policy
+          python -m cguard policy validate examples/policies/mcp_strict.json

@@ -1,0 +1,70 @@
+[build-system]
+requires = ["setuptools>=77.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cguard"
+version = "0.1.0"
+description = "Deterministic policy firewall, information-flow taint tracker, grounding verifier, and replayable audit ledger for AI agents and structured model outputs."
+readme = "README.md"
+license = "LicenseRef-MITNC-1.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "theCinc", email = "c@cinc.ci" }]
+keywords = [
+  "ai-safety",
+  "agent-firewall",
+  "mcp",
+  "prompt-injection",
+  "grounding",
+  "json-schema",
+  "audit-ledger",
+  "policy-engine",
+  "guardrails",
+  "llm",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "License :: Other/Proprietary License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Security",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Typing :: Typed",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "mypy>=1.10", "ruff>=0.6"]
+
+[project.scripts]
+cguard = "cguard.cli.main:main"
+
+[project.urls]
+Homepage = "https://cinc.ci"
+Repository = "https://github.com/theCInc/cguard"
+Issues = "https://github.com/theCInc/cguard/issues"
+Documentation = "https://cinc.ci/platform"
+Security = "https://cinc.ci/security"
+
+[tool.setuptools.packages.find]
+include = ["cguard*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = false
+warn_unused_ignores = true
+warn_redundant_casts = true
+disallow_untyped_defs = false

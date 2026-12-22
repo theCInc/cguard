@@ -1,0 +1,37 @@
+{
+  "id": "mcp_strict_example",
+  "version": "1.0.0",
+  "description": "Declarative JSON policy for wrapping untrusted third-party MCP servers.",
+  "default_action": "allow",
+  "scan_injection": true,
+  "redact_secrets": true,
+  "injection_threshold": 0.42,
+  "budget": {
+    "max_calls_per_minute": 60,
+    "max_tool_calls_per_session": 200,
+    "max_repeated_identical_calls": 3
+  },
+  "rules": [
+    {
+      "id": "deny_tainted_write",
+      "priority": 110,
+      "action": "deny",
+      "when": "is_tainted == true and tool matches \"write|delete|exec|send|post|push\"",
+      "reason": "Tainted MCP tool output may not trigger mutating calls"
+    },
+    {
+      "id": "deny_secrets_path",
+      "priority": 105,
+      "action": "deny",
+      "when": "args.path matches \"\\\\.env|\\\\.ssh|id_rsa|/etc/passwd\"",
+      "reason": "Host secret paths are forbidden"
+    },
+    {
+      "id": "review_deletes",
+      "priority": 80,
+      "action": "review",
+      "when": "tool matches \"delete|drop|remove|purge\"",
+      "reason": "Deletion requires human confirmation"
+    }
+  ]
+}

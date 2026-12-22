@@ -1,0 +1,29 @@
+# Enterprise finance & ERP automation policy for C Inc. C-Flow agents
+
+policy "finance_ops_custom" version "2.0.0" default allow
+  description "Prevents tainted payouts, caps automated refunds, and gates ERP ledger mutations."
+  scan_injection true
+  redact_secrets true
+  injection_threshold 0.45
+  budget
+    max_calls_per_minute 40
+    max_tool_calls_per_session 150
+    max_cost_usd_per_session 30.0
+    max_mutations_per_session 12
+    max_repeated_identical_calls 3
+
+rule deny_tainted_financial_sink priority 120 tags ["taint", "finance"]:
+  deny when is_tainted == true and tool matches "^(stripe|wire|erp)\\.(refund|pay|transfer|post)"
+    reason "Untrusted or external content may not initiate financial mutations"
+
+rule deny_refund_over_ceiling priority 110 tags ["finance", "cap"]:
+  deny when tool == "stripe.refund" and args.amount > 5000
+    reason "Refund exceeds automated $5,000 policy ceiling"
+
+rule review_refund_medium priority 90 tags ["finance", "approval"]:
+  review when tool == "stripe.refund" and args.amount > 250
+    reason "Refund above $250 requires finance controller sign-off"
+
+rule review_erp_post priority 85 tags ["erp"]:
+  review when tool == "erp.post_entry"
+    reason "Posting journal entries to ERP requires human review"
